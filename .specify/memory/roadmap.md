@@ -1,15 +1,20 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.4.0 → 1.4.1
-Bump rationale: PATCH, 003 specced (spec, plan, tasks); the footer catches up (1.4.0 left it
-at 1.3.0). No new item, decision or question.
+Version change: 1.4.1 → 1.5.0
+Bump rationale: MINOR, new decision C-22 on promoting AnimSpec through station identity.
 
 Changes this revision:
-  - 003 → specced: specs/003-playout-clock/ (schedule entries are items or gaps, every item at
-    the channel's fps, pure nowPlaying)
+  - 007 adds a hand-made "Made with AnimSpec" ID. 026 keeps generated ads fictional.
+  - 035 adds a two-character staging check and points to the guide for casting ideas.
+  - No change to item statuses, dependencies or build order.
+
+Specs affected: 007, 026, 035
+Evidence: docs/PLAN.md §7, Animspec/character-guide PRs #1–3 and Animspec/animspec-skills PR #112.
 
 Earlier revisions:
+  - 1.4.1: 003 → specced: specs/003-playout-clock/ (schedule entries are items or gaps, every
+    item at the channel's fps, pure nowPlaying). Footer caught up from 1.3.0.
   - 1.4.0:
   - Added 037 Provider qualification: no model airs until it passes a measured test suite
   - New decision: C-21 qualification bar and on-air fallback
@@ -37,8 +42,8 @@ Earlier revisions:
   - 1.0.0: added specs 001–027 (001 and 002 specced; 003–027 planned); decisions C-01–C-11;
     Q1 (moderation, 017), Q2 (first always-on host)
 
-Specs affected: 015, 028, 029, 037
-Evidence: docs/model-timing.md (owner-run timing of five Ollama cloud models, 2026-12-04)
+1.4.0 affected 015, 028, 029, 037. Evidence: docs/model-timing.md (owner-run timing of five
+Ollama cloud models, 2026-12-04)
 
 Notes: drafted by the controller with the owner (planning PR); the owner's merge ratifies it.
 Derived from docs/PLAN.md. Its open questions 1–4 are answered here as C-07–C-09; 5 and 6 stay
@@ -175,6 +180,10 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   console flags the model for qualifying again. With no qualified backup, the channel airs
   filler and reruns. Measured in docs/model-timing.md: the first prompt passed 1 of 4 scenes
   per model; showing the reply shape fixed it.
+- **C-22 — Promote AnimSpec through station identity.** The owner can showcase a technique
+  in a hand-made station ID (007) in the existing ID slot (004). Keep the editable spec in
+  the identity pack. Only air the ID after owner review and clearance for the destination
+  (018). Keep brand copy out of model prompts and generated commercials (026, C-06).
 
 ## Planned Specs
 
@@ -254,10 +263,15 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Description:** Hand-made specs for station IDs, bumpers, the test card and sign-off.
 - **Outcome:** a library of specs under `src/identity/`, each passing `validateAnimSpec` with no
   dropped layers, parameterised by channel number, name and colours; used as filler.
-- **Scope (in):** the specs, a lookup by kind, validation and render-smoke tests.
+- **Scope (in):** the specs, a lookup by kind, validation and render-smoke tests. Include a
+  silent "Made with AnimSpec" ID that works without a model or a character pack.
 - **Scope (out):** generated commercials (026).
 - **Depends on:** 006
-- **Governed by:** C-01, C-02, C-06, C-11
+- **Governed by:** C-01, C-02, C-06, C-11, C-22
+- **Notes:** first concept for owner review — a dot bounces, draws a motion path and lands
+  as the dot of the “i” in “AnimSpec”. Check the opening, landing and final hold at fixed
+  frames. The owner checks that the credit reads at phone size and inside a 4:3 TV frame.
+  Preview offline until the station can schedule and clear the ID (004, 018).
 
 ### 008 — MJPEG delivery  [status: planned]
 
@@ -480,9 +494,10 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Outcome:** a pool of 20–50 generated commercials per channel, topped up in the background;
   no real brands, people or trademarks.
 - **Scope (in):** commercial prompts, pool policy, brand check, tests with a fake model.
-- **Scope (out):** real sponsor slots.
+  Include a test that rejects a generated commercial advertising AnimSpec.
+- **Scope (out):** real sponsor slots and the hand-made station ID (007).
 - **Depends on:** 015
-- **Governed by:** C-01, C-02, C-06, C-09
+- **Governed by:** C-01, C-02, C-06, C-09, C-22
 
 ### 027 — TV guide channel  [status: planned]
 
@@ -599,8 +614,15 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   (019).
 - **Depends on:** 015, 034
 - **Governed by:** C-01, C-02, C-06, C-09, C-14
-- **Notes:** owner work before 035 starts: at least two characters built and approved with the
-  animspec-character skill, committed under `packs/`. Item acceptance: watch a full episode.
+- **Notes:** before 035 starts, the owner builds and approves at least two original
+  characters with the animspec-character skill and commits their packs under `packs/`.
+  [Casting Call](https://animspec.github.io/character-guide/casting-call/) offers 20 illustrated
+  briefs across 11 decades. Use them for ideas. Each character still needs its own validated
+  pack (034). Check the [era and staging guide](https://animspec.github.io/character-guide/staging/)
+  for which looks need custom drawing.
+  For owner acceptance, preview a ten-second silent shot where both characters stay in frame
+  and share a prop. Check that the handoff reads against the background and hands meet the
+  prop on cue. Then watch a full episode and check that the cast stays recognisable across cuts.
 
 ### 036 — Flash safety  [status: planned]
 
@@ -643,4 +665,4 @@ None. Q1 is answered by C-18, Q2 by C-20, Q3 by C-17 and Q4 by C-19.
 
 ---
 
-**Version**: 1.4.1 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04
+**Version**: 1.5.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-26
