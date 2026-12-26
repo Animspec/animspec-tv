@@ -1,15 +1,22 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.4.0 → 1.4.1
-Bump rationale: PATCH, 003 specced (spec, plan, tasks); the footer catches up (1.4.0 left it
-at 1.3.0). No new item, decision or question.
+Version change: 1.4.1 → 1.5.0
+Bump rationale: MINOR, station identity (C-22), broadcast controls and chat voting (C-23).
 
 Changes this revision:
-  - 003 → specced: specs/003-playout-clock/ (schedule entries are items or gaps, every item at
-    the channel's fps, pure nowPlaying)
+  - 007 adds a hand-made "Made with AnimSpec" ID. 026 keeps generated ads fictional.
+  - 035 adds a two-character staging check and points to the guide for casting ideas.
+  - 038 controls YouTube Live and Twitch outputs from the admin page. 039 connects
+    each chat to its own story round using 023 and 031.
+  - Existing statuses and dependencies stay unchanged.
+
+Specs affected: 007, 021, 023, 026, 031, 035, 038, 039
+Evidence: docs/PLAN.md §§7, 9, Animspec/character-guide PRs #1–3 and Animspec/animspec-skills PR #112.
 
 Earlier revisions:
+  - 1.4.1: 003 → specced: specs/003-playout-clock/ (schedule entries are items or gaps, every
+    item at the channel's fps, pure nowPlaying). Footer caught up from 1.3.0.
   - 1.4.0:
   - Added 037 Provider qualification: no model airs until it passes a measured test suite
   - New decision: C-21 qualification bar and on-air fallback
@@ -37,8 +44,8 @@ Earlier revisions:
   - 1.0.0: added specs 001–027 (001 and 002 specced; 003–027 planned); decisions C-01–C-11;
     Q1 (moderation, 017), Q2 (first always-on host)
 
-Specs affected: 015, 028, 029, 037
-Evidence: docs/model-timing.md (owner-run timing of five Ollama cloud models, 2026-12-04)
+1.4.0 affected 015, 028, 029, 037. Evidence: docs/model-timing.md (owner-run timing of five
+Ollama cloud models, 2026-12-04)
 
 Notes: drafted by the controller with the owner (planning PR); the owner's merge ratifies it.
 Derived from docs/PLAN.md. Its open questions 1–4 are answered here as C-07–C-09; 5 and 6 stay
@@ -175,6 +182,18 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   console flags the model for qualifying again. With no qualified backup, the channel airs
   filler and reruns. Measured in docs/model-timing.md: the first prompt passed 1 of 4 scenes
   per model; showing the reply shape fixed it.
+- **C-22 — Promote AnimSpec through station identity.** The owner can showcase a technique
+  in a hand-made station ID (007) in the existing ID slot (004). Keep the editable spec in
+  the identity pack. Only air the ID after owner review and clearance for the destination
+  (018). Keep brand copy out of model prompts and generated commercials (026, C-06).
+- **C-23 — One voting audience per interactive channel.** A scheduled programme can go to
+  both destinations. For interactive shows, use distinct channel numbers for Twitch and
+  YouTube, each with its own chat, clocked rounds and story state. Each channel still has
+  one shared render (C-16). A web viewer can watch either feed. Only the assigned chat votes
+  there. Web-only rounds keep the existing voting endpoint (031). Keep Twitch engagement
+  and stream quality at least equivalent, with no merged activity or redirects to the other
+  stream. Recheck [Twitch terms §11](https://www.twitch.tv/p/en/legal/terms-of-service/)
+  before simulcasting.
 
 ## Planned Specs
 
@@ -254,10 +273,15 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Description:** Hand-made specs for station IDs, bumpers, the test card and sign-off.
 - **Outcome:** a library of specs under `src/identity/`, each passing `validateAnimSpec` with no
   dropped layers, parameterised by channel number, name and colours; used as filler.
-- **Scope (in):** the specs, a lookup by kind, validation and render-smoke tests.
+- **Scope (in):** the specs, a lookup by kind, validation and render-smoke tests. Include a
+  silent "Made with AnimSpec" ID that works without a model or a character pack.
 - **Scope (out):** generated commercials (026).
 - **Depends on:** 006
-- **Governed by:** C-01, C-02, C-06, C-11
+- **Governed by:** C-01, C-02, C-06, C-11, C-22
+- **Notes:** first concept for owner review — a dot bounces, draws a motion path and lands
+  as the dot of the “i” in “AnimSpec”. Check the opening, landing and final hold at fixed
+  frames. The owner checks that the credit reads at phone size and inside a 4:3 TV frame.
+  Preview offline until the station can schedule and clear the ID (004, 018).
 
 ### 008 — MJPEG delivery  [status: planned]
 
@@ -432,6 +456,7 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Depends on:** 006, 012, 018
 - **Governed by:** C-01, C-02, C-06, C-11
 - **Notes:** item acceptance by the owner: a private YouTube test stream for ten minutes.
+  Keep destination failures isolated so 038 can stop one output without interrupting another.
 
 ### 022 — Watchdog  [status: planned]
 
@@ -449,7 +474,7 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Outcome:** a command parser and two chat adapters behind interfaces; commands pass the same
   moderation and limits as 017.
 - **Scope (in):** parser, adapters with recorded fixtures, tests.
-- **Scope (out):** other platforms.
+- **Scope (out):** other platforms and story ballots (039). Keep `!vote` out of the prompt queue.
 - **Depends on:** 017
 - **Governed by:** C-01, C-02, C-06
 
@@ -480,9 +505,10 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Outcome:** a pool of 20–50 generated commercials per channel, topped up in the background;
   no real brands, people or trademarks.
 - **Scope (in):** commercial prompts, pool policy, brand check, tests with a fake model.
-- **Scope (out):** real sponsor slots.
+  Include a test that rejects a generated commercial advertising AnimSpec.
+- **Scope (out):** real sponsor slots and the hand-made station ID (007).
 - **Depends on:** 015
-- **Governed by:** C-01, C-02, C-06, C-09
+- **Governed by:** C-01, C-02, C-06, C-09, C-22
 
 ### 027 — TV guide channel  [status: planned]
 
@@ -544,7 +570,7 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   break and airs after it; a requested choice is credited on screen.
 - **Scope (in):** choice generation, rounds and tallies, per-viewer limits, the on-screen
   choices and result, break stretching, tests with a fake clock and fake model.
-- **Scope (out):** personal branches per viewer; chat-platform voting (023).
+- **Scope (out):** personal branches per viewer and chat-platform voting (039).
 - **Depends on:** 015, 029
 - **Governed by:** C-01, C-02, C-05, C-09, C-13
 - **Notes:** replaces 024. Generation time sets the break length: measure it before speccing.
@@ -599,8 +625,15 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   (019).
 - **Depends on:** 015, 034
 - **Governed by:** C-01, C-02, C-06, C-09, C-14
-- **Notes:** owner work before 035 starts: at least two characters built and approved with the
-  animspec-character skill, committed under `packs/`. Item acceptance: watch a full episode.
+- **Notes:** before 035 starts, the owner builds and approves at least two original
+  characters with the animspec-character skill and commits their packs under `packs/`.
+  [Casting Call](https://animspec.github.io/character-guide/casting-call/) offers 20 illustrated
+  briefs across 11 decades. Use them for ideas. Each character still needs its own validated
+  pack (034). Check the [era and staging guide](https://animspec.github.io/character-guide/staging/)
+  for which looks need custom drawing.
+  For owner acceptance, preview a ten-second silent shot where both characters stay in frame
+  and share a prop. Check that the handoff reads against the background and hands meet the
+  prop on cue. Then watch a full episode and check that the cast stays recognisable across cuts.
 
 ### 036 — Flash safety  [status: planned]
 
@@ -635,6 +668,45 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   through Ollama and read the report cards. A prompt change in 013 or 028 means qualifying
   again.
 
+### 038 — YouTube Live and Twitch broadcast controls  [status: planned]
+
+- **Description:** Run a cleared channel from the protected admin page (029).
+- **Outcome:** preview locally, select YouTube Live, Twitch or both, check rights and
+  confirm each destination before sending. Show encoder health and retries per output.
+  Stopping one cancels its watchdog retries and leaves the other output running.
+- **Scope (in):** server-side destination presets and keys, authenticated controls,
+  per-item rights checks and cleared fallback. Test missing keys, denied items, duplicate
+  starts, partial failure and deliberate stops with fake processes. Redact keys from
+  logs, errors and browser responses.
+- **Scope (out):** creating platform events or changing privacy. The owner configures
+  events and auto-start in each service. Label encoder activity separately from confirmed
+  public visibility.
+- **Depends on:** 018, 021, 022, 029
+- **Governed by:** C-01, C-02, C-06, C-11, C-16, C-23
+- **Notes:** owner checks a private YouTube event and a Twitch bandwidth test separately
+  before any public broadcast. Confirm that preview sends no media to either service.
+
+### 039 — YouTube and Twitch story votes  [status: planned]
+
+- **Description:** Let each audience direct a story using its own chat (023) and the
+  existing round and break logic (031).
+- **Outcome:** show three choices and a countdown. Accept the first valid `!vote A`,
+  `!vote B` or `!vote C` per platform account in the open round. Allow for measured stream
+  delay before the break. Close once at the break, resolve ties by C-13 and play the
+  winning continuation after screening. Use a cleared default if nobody votes or chat fails.
+- **Scope (in):** bind each chat to one channel, reject web ballots on chat rounds,
+  ignore stale or replayed events and reject cross-channel votes. Test with a fake clock
+  and recorded events for opposite winners, late votes, duplicates, ties and disconnects.
+- **Scope (out):** pooled tallies, cross-platform chat overlays, identity linking and
+  sending raw chat text to a model.
+- **Depends on:** 023, 031, 036, 038
+- **Governed by:** C-01, C-02, C-05, C-06, C-11, C-13, C-15, C-16, C-19, C-21, C-23
+- **Notes:** use [YouTube live chat](https://developers.google.com/youtube/v3/live/docs/liveChatMessages/streamList)
+  and [Twitch EventSub](https://dev.twitch.tv/docs/eventsub/reference/chat/#channel-chat-message).
+  Owner rehearsal with simulated chats: start from the same scene, choose A on Twitch and
+  B on YouTube, then verify the correct ending on each preview. Check timing and cost
+  before running both channels together.
+
 ---
 
 ## Open Questions
@@ -643,4 +715,4 @@ None. Q1 is answered by C-18, Q2 by C-20, Q3 by C-17 and Q4 by C-19.
 
 ---
 
-**Version**: 1.4.1 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04
+**Version**: 1.5.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-26
